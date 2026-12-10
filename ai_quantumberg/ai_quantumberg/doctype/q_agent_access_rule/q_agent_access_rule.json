@@ -1,0 +1,67 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-08 11:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "role",
+  "app",
+  "target_doctype",
+  "allowed_operations"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "User",
+   "options": "User",
+   "description": "Leave blank for all users."
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Role",
+   "options": "Role",
+   "description": "Leave blank for all roles."
+  },
+  {
+   "fieldname": "app",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "App",
+   "description": "Leave blank for all apps; e.g. crm, erpnext, hrms, education, healthcare."
+  },
+  {
+   "fieldname": "target_doctype",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "DocType",
+   "description": "Leave blank for all DocTypes."
+  },
+  {
+   "fieldname": "allowed_operations",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Allowed Operations",
+   "description": "Comma/newline/JSON list: read,create,update,delete,submit,cancel,bulk_update,bulk_create; * means all Q agent operations.",
+   "reqd": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Quantumberg",
+ "name": "Q Agent Access Rule",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

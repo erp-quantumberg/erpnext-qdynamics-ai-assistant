@@ -1,0 +1,21 @@
+[project]
+name = "ai_quantumberg"
+authors = [
+    { name = "Quantumberg", email = "admin@example.com"}
+]
+description = "AI agent for Frappe Education (Q agent)"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+dependencies = [
+    "edge-tts>=7.4.2",
+]
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.dev-dependencies]
+
+[deploy.dependencies.apt]
+packages = []

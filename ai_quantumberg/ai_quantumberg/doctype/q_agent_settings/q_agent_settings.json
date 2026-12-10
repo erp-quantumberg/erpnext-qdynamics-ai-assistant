@@ -1,0 +1,125 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "creation": "2026-12-05 10:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "allow_web_links",
+  "provider",
+  "model",
+  "base_url",
+  "api_key",
+  "max_tokens",
+  "requests_per_hour_per_user",
+  "blocked_doctypes",
+  "blocked_fields",
+  "allowed_roles",
+  "blocked_operations",
+  "access_rules"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "default": "1",
+   "fieldname": "allow_web_links",
+   "fieldtype": "Check",
+   "label": "Allow reading web links"
+  },
+  {
+   "default": "OpenAI",
+   "fieldname": "provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "Anthropic\nOpenAI\nOpenAI Compatible\nGoogle Gemini\nMistral\nGroq\nDeepSeek\nxAI\nOpenRouter\nTogether AI\nFireworks AI\nOllama (local)\nLM Studio (local)"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "label": "Model"
+  },
+  {
+   "description": "Optional override. Leave blank to use the provider default.",
+   "fieldname": "base_url",
+   "fieldtype": "Data",
+   "label": "Base URL"
+  },
+  {
+   "fieldname": "api_key",
+   "fieldtype": "Password",
+   "label": "API Key"
+  },
+  {
+   "default": "2000",
+   "fieldname": "max_tokens",
+   "fieldtype": "Int",
+   "label": "Max Tokens"
+  },
+  {
+   "default": "30",
+   "fieldname": "requests_per_hour_per_user",
+   "fieldtype": "Int",
+   "label": "Requests Per Hour Per User"
+  },
+  {
+   "fieldname": "blocked_doctypes",
+   "fieldtype": "Table",
+   "label": "Blocked DocTypes",
+   "options": "Q Agent Blocked DocType"
+  },
+  {
+   "fieldname": "blocked_fields",
+   "fieldtype": "Table",
+   "label": "Blocked Fields",
+   "options": "Q Agent Blocked Field"
+  },
+  {
+   "fieldname": "allowed_roles",
+   "fieldtype": "Table",
+   "label": "Allowed Roles",
+   "options": "Q Agent Allowed Role"
+  },
+  {
+   "fieldname": "blocked_operations",
+   "fieldtype": "Table",
+   "label": "Blocked Operations",
+   "options": "Q Agent Blocked Operation"
+  },
+  {
+   "fieldname": "access_rules",
+   "fieldtype": "Table",
+   "label": "Access Rules (Allow-Only)",
+   "options": "Q Agent Access Rule"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Quantumberg",
+ "name": "Q Agent Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}
