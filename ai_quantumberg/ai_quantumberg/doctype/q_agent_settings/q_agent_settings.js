@@ -21,7 +21,7 @@ function qagentLoadSettingsCss() {
 	var link = document.createElement("link");
 	link.id = "qagent-css";
 	link.rel = "stylesheet";
-	link.href = "/assets/ai_quantumberg/css/q_agent.css?v=20261209m";
+	link.href = "/assets/ai_quantumberg/css/q_agent.css?v=20261211z8";
 	document.head.appendChild(link);
 }
 

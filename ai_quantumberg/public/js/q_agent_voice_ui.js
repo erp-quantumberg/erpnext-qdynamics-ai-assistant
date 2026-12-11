@@ -1,5 +1,5 @@
 var QAgentVoiceUI = (function () {
-  var QAGENT_BUILD = "20261209m";
+  var QAGENT_BUILD = "20261211z8";
   var inst = null;
   var st = { on: false, phase: "idle", silent: 0, readIndex: -1, roundLang: "", nextLang: "", lastSpeakText: "", lastSpeakOpts: null, noVoice: {}, voiceWatch: false };
   var STOP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>';

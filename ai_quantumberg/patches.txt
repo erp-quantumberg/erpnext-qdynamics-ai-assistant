@@ -3,3 +3,4 @@
 [post_model_sync]
 ai_quantumberg.patches.post_model_sync.migrate_target_doctype
 ai_quantumberg.patches.post_model_sync.ensure_q_agent_sidebar
+ai_quantumberg.patches.post_model_sync.remove_q_agent_lead

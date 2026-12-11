@@ -1,7 +1,7 @@
 function loadQAgentChat(cb, fail) {
 	var done = false;
 	var timer = setTimeout(function() { if (done) { return; } done = true; if (fail) { fail(); } }, 8000);
-	var build = "20261209m";
+	var build = "20261211z8";
 	fetch("/assets/ai_quantumberg/build.json", { cache: "no-store" }).then(function(resp) { return resp.json(); }, function() { return null; }).then(function(data) {
 		if (data && data.build) { build = String(data.build); }
 		var existing = document.getElementById("qagent-chat-js");

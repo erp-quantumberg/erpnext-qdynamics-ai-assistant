@@ -70,8 +70,13 @@ class TestProductionReadiness(FrappeTestCase):
             'public/js/q_agent_launcher.js',
             'public/js/q_agent_voice.js',
             'public/js/q_agent_voice_ui.js',
+            'public/js/q_agent_web_widget.js',
             'public/css/q_agent.css',
+            'public/css/q_agent_web.css',
+            'public/css/q_agent_web_tailwind.css',
+            'frontend.py',
             'hooks.py',
+            'web_widget.py',
         ]
         for relative in required:
             self.assertTrue(os.path.exists(os.path.join(app_root, relative)), relative)
@@ -79,6 +84,60 @@ class TestProductionReadiness(FrappeTestCase):
         self.assertTrue(os.path.exists(set_build.PAGE_JS))
         self.assertTrue(os.path.exists(set_build.BUILD_JSON))
         self.assertTrue(set_build.check())
+
+    def test_web_widget_injection_and_scope(self):
+        from ai_quantumberg import web_widget
+
+        class FakeResponse:
+            def __init__(self, body, ctype='text/html; charset=utf-8'):
+                self.headers = {'Content-Type': ctype}
+                self.direct_passthrough = False
+                self.body = body
+
+            def get_data(self, as_text=False):
+                return self.body
+
+            def set_data(self, data):
+                self.body = data
+
+        class FakeRequest:
+            def __init__(self, path='/', method='GET'):
+                self.path = path
+                self.method = method
+
+        html = '<html><body><div id="app"></div></body></html>'
+        resp = FakeResponse(html)
+        web_widget.inject_web_widget(response=resp, request=FakeRequest('/'))
+        self.assertIn(web_widget.WIDGET_PATH, resp.body)
+        self.assertIn('?v=' + web_widget.WIDGET_BUILD, resp.body)
+
+        desk = FakeResponse(html)
+        web_widget.inject_web_widget(response=desk, request=FakeRequest('/desk/sales'))
+        self.assertEqual(desk.body, html)
+
+        api = FakeResponse('{"ok": 1}', ctype='application/json')
+        web_widget.inject_web_widget(response=api, request=FakeRequest('/'))
+        self.assertEqual(api.body, '{"ok": 1}')
+
+        once = FakeResponse(html)
+        web_widget.inject_web_widget(response=once, request=FakeRequest('/'))
+        first = once.body
+        web_widget.inject_web_widget(response=once, request=FakeRequest('/'))
+        self.assertEqual(once.body, first)
+        self.assertEqual(once.body.count(web_widget.WIDGET_PATH), 1)
+
+        had_session = hasattr(frappe.local, 'session')
+        original = getattr(frappe.local, 'session', None)
+        try:
+            frappe.local.session = frappe._dict({'data': frappe._dict({'csrf_token': 'tok_123'}), 'user': 'Administrator'})
+            with_token = FakeResponse(html)
+            web_widget.inject_web_widget(response=with_token, request=FakeRequest('/'))
+            self.assertIn('tok_123', with_token.body)
+        finally:
+            if had_session:
+                frappe.local.session = original
+            else:
+                del frappe.local.session
 
 
 if __name__ == '__main__':

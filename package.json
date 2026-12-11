@@ -1,0 +1,10 @@
+{
+  "name": "ai_quantumberg-web-widget",
+  "private": true,
+  "scripts": {
+    "build:web-tailwind": "tailwindcss -c tailwind.q_agent_web.config.js -i tailwind.q_agent_web.css -o ai_quantumberg/public/css/q_agent_web_tailwind.css"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}

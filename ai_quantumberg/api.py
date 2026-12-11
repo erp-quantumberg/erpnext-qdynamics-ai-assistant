@@ -1952,6 +1952,26 @@ def get_bootstrap(**kwargs):
     })
 
 
+@frappe.whitelist(allow_guest=True, methods=['GET', 'POST'])
+def widget_status():
+    user = frappe.session.user
+    logged_in = bool(user and user != 'Guest')
+    allowed = bool(is_allowed(user)) if logged_in else False
+    ready = False
+    if allowed:
+        try:
+            ready = bool(_is_configured(_get_settings()))
+        except Exception:
+            ready = False
+    return {
+        'logged_in': logged_in,
+        'user': user if logged_in else '',
+        'allowed': allowed,
+        'enabled': ready,
+        'login_url': '/login',
+    }
+
+
 @frappe.whitelist(methods=['GET', 'POST'])
 @safe_boundary
 def list_chats(**kwargs):

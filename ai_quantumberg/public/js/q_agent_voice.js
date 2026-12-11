@@ -1,5 +1,5 @@
 var QAgentVoice = (function () {
-  var QAGENT_BUILD = "20261209m";
+  var QAGENT_BUILD = "20261211z8";
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var synth = window.speechSynthesis;
   var TICKS = String.fromCharCode(96, 96, 96);

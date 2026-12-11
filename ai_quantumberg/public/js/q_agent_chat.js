@@ -1,5 +1,6 @@
 (function() {
-var QAGENT_BUILD = "20261209m";
+var $ = window.jQuery;
+var QAGENT_BUILD = "20261211z8";
 var BOT_SRC = "/assets/ai_quantumberg/images/q_agent_bot.svg?v=" + QAGENT_BUILD;
 var ICON_PAPERCLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.19 9.19a2 2 0 0 1-2.83-2.83l8.49-8.49"/></svg>';
 var ICON_ARROW = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -357,7 +358,8 @@ QAgentChatInstance.prototype.render = function() {
 	);
 	var deskBtn = (this.mode === "page") ? '<button type="button" class="qagent-iconbtn qagent-deskbtn" title="Go to" aria-label="Go to">' + ICON_GRID + '</button>' : '';
 	var menuBtn = '<button type="button" class="qagent-iconbtn qagent-menu qagent-menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="qagent-side-' + this.uid + '">' + ICON_MENU + '</button>';
-	var panelBtns = (this.mode === "panel" ? '<button type="button" class="qagent-iconbtn qagent-open-full" title="Open full page" aria-label="Open full page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></button><button type="button" class="qagent-iconbtn qagent-close-panel" aria-label="Close" title="Close">' + ICON_CLOSE + '</button>' : '');
+	var panelBtns = (this.mode === "panel" ? '<button type="button" class="qagent-iconbtn qagent-open-full" title="Open full page" aria-label="Open full page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></button>' : '');
+	if (this.mode === "panel" || this.mode === "popup") { panelBtns += '<button type="button" class="qagent-iconbtn qagent-close-panel" aria-label="Close" title="Close">' + ICON_CLOSE + '</button>'; }
 	var html = '<div class="qagent-root' + (this.hideSidebar ? " qagent-nosidebar" : "") + '">' + side +
 		'<section class="qagent-main">' +
 		'<header class="qagent-head">' +
@@ -605,7 +607,7 @@ QAgentChatInstance.prototype.showWelcome = function() {
 	html += '<p>Ask about any record in any app, create records, or enter marks from an answer sheet. Actions always need your confirmation.</p>';
 	html += '<div class="qagent-chips">';
 	for (var i = 0; i < chips.length; i++) { html += '<button type="button" class="qagent-chip qagent-suggest" data-text="' + this.escape(chips[i]) + '">' + this.escape(chips[i]) + '</button>'; }
-	html += '</div><div class="qagent-hint">Press Alt+Q anywhere in the Desk</div></div>';
+	html += '</div><div class="qagent-hint">' + (this.mode === "popup" ? "Press Alt+Q to open or close Q agent" : "Press Alt+Q anywhere in the Desk") + '</div></div>';
 	$(this.root).find(".qagent-scroll").html(html);
 	$(this.root).find(".qagent-chat-title, .qagent-head-text strong").text("Q agent");
 	var s = $(this.root).find(".qagent-scroll")[0];
