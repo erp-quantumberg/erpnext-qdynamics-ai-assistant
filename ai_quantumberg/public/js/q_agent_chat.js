@@ -151,6 +151,7 @@ function toolPhrase(step) {
 	if (n === "list_reports") return "Listed reports";
 	if (n === "propose_action") return "Prepared a " + (op || "change") + (dt ? " for " + dt : "");
 	if (n === "get_current_context") return "Checked this page";
+	if (n === "open_page") return "Opened page";
 	if (n === "find_doctype") return "Resolved DocType";
 	if (n === "create_file") return "Created " + String((step && step.format) || "").toUpperCase() + " file";
 	if (n === "fetch_url") return "Read " + String((step && step.host) || "link");
@@ -601,7 +602,7 @@ QAgentChatInstance.prototype.showWelcome = function() {
 	var name = (this.bootstrap && (this.bootstrap.full_name || "")) || "";
 	var first = name ? name.split(" ")[0] : "";
 	var greeting = first ? ("Hi " + this.escape(first) + ", I'm Q agent") : "Hi there, I'm Q agent";
-	var chips = ["Summarise this record", "How many open Sales Orders are there?", "Enter marks from this answer sheet", "Create a student", "Show unpaid Sales Invoices", "Create a 20-mark question paper"];
+	var chips = ["How many apps are installed?", "Open Website Settings", "Show open Sales Orders", "Create a new Item", "Summarise this record", "Show users and roles"];
 	var html = '<div class="qagent-hero"><img class="qagent-hero-bot" src="' + BOT_SRC + '" width="112" height="112" alt="" aria-hidden="true" decoding="async">';
 	html += '<h2 class="qagent-hero-title">' + greeting + '</h2>';
 	html += '<p>Ask about any record in any app, create records, or enter marks from an answer sheet. Actions always need your confirmation.</p>';
@@ -1000,6 +1001,9 @@ QAgentChatInstance.prototype.sendMessage = function(retryText) {
 				var lastText = "";
 				for (var mi = self.messages.length - 1; mi >= 0; mi--) {
 					if (self.messages[mi].role === "assistant" && String(self.messages[mi].content || "").replace(/\s+/g, "") !== "") { lastText = self.messages[mi].content; break; }
+				}
+				if (msg.open_page && msg.open_page.href) {
+					self.navigate(msg.open_page.href);
 				}
 				var hasConfirm = (self.pending && self.pending.length) ? true : false;
 				if (self._replyResolve) {

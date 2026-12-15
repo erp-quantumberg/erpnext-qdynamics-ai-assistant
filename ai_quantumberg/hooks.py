@@ -9,10 +9,6 @@ after_migrate = [
     "ai_quantumberg.setup.ensure_q_agent_sidebar"
 ]
 
-after_request = [
-    "ai_quantumberg.web_widget.inject_web_widget"
-]
-
 scheduler_events = {
     "cron": {
         "0 0 1 * *": [
