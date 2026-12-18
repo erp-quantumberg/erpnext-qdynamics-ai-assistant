@@ -1,5 +1,5 @@
 var QAgentVoiceUI = (function () {
-  var QAGENT_BUILD = "20261216c1";
+  var QAGENT_BUILD = "20261218a2";
   var inst = null;
   var st = { on: false, phase: "idle", silent: 0, readIndex: -1, roundLang: "", nextLang: "", lastSpeakText: "", lastSpeakOpts: null, noVoice: {}, voiceWatch: false, enabled: true };
   var STOP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>';
@@ -344,6 +344,42 @@ var QAgentVoiceUI = (function () {
       }
     }
   }
+  /* Reflect voice availability on the header buttons. Buttons stay clickable so
+     start()/toggle can explain why voice is unavailable (non-HTTPS, no support,
+     disabled in Q Agent Settings) instead of silently doing nothing. */
+  function applyVoiceButtons() {
+    if (!inst) { return; }
+    var listenOk = voiceUsable();
+    var speakOk = speakUsable();
+    var voiceTip = !st.enabled ? "Voice is disabled in Q Agent Settings"
+      : (listenOk ? "Voice mode" : "Voice needs Chrome or Edge on localhost or HTTPS");
+    q(".qagent-voice-mode, .qagent-more-item[data-more='voice']")
+      .attr("aria-disabled", listenOk ? "false" : "true")
+      .attr("title", voiceTip);
+    q(".qagent-autoread, .qagent-more-item[data-more='read']")
+      .attr("aria-disabled", speakOk ? "false" : "true");
+  }
+  /* Apply Q Agent Settings voice config (Enable Voice, default language,
+     gender, read replies aloud). Called from the chat once bootstrap loads. */
+  function setVoiceConfig(cfg) {
+    if (!inst) { return; }
+    var data = cfg || {};
+    st.enabled = data.enabled === 0 || data.enabled === false ? false : true;
+    if (data.default_language && window.QAgentVoice.setDefaultLang && !window.QAgentVoice.store("qagent_voice_lang")) {
+      window.QAgentVoice.setDefaultLang(data.default_language);
+    }
+    if (data.gender && !window.QAgentVoice.store("qagent_voice_gender")) {
+      window.QAgentVoice.store("qagent_voice_gender", data.gender);
+    }
+    if (data.reply_enabled !== undefined && !window.QAgentVoice.store("qagent_autoread")) {
+      window.QAgentVoice.store("qagent_autoread", data.reply_enabled ? "1" : "0");
+    }
+    applyVoiceButtons();
+    applyAutoRead();
+    buildLang();
+    applyGender();
+    buildVoices();
+  }
   function attach(target) {
     inst = target;
     var r = $(inst.root);
@@ -377,6 +413,7 @@ var QAgentVoiceUI = (function () {
   }
   return {
     attach: attach, dictate: dictate, esc: esc, reply: reply, canListen: canListen, canSpeak: canSpeak,
+    setVoiceConfig: setVoiceConfig,
     readMessage: readMessage, end: end, ready: function () { return !!inst; }
   };
 })();

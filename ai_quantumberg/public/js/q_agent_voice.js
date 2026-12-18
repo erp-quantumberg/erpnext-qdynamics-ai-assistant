@@ -1,5 +1,5 @@
 var QAgentVoice = (function () {
-  var QAGENT_BUILD = "20261216c1";
+  var QAGENT_BUILD = "20261218a2";
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var synth = window.speechSynthesis;
   var TICKS = String.fromCharCode(96, 96, 96);
@@ -51,11 +51,22 @@ var QAgentVoice = (function () {
     if (list && list.length) { st.voices = list; }
     return st.voices;
   }
+  // Re-entrancy guard: a listener must never be able to recurse back into
+  // refreshVoices (refreshVoices -> listener -> voicesFor -> refreshVoices
+  // would otherwise overflow the stack).
+  var notifying = false;
   function refreshVoices() {
     if (!synth || !synth.getVoices) { return st.voices; }
     var list = synth.getVoices() || [];
     if (list.length) { st.voices = list; }
-    for (var i = 0; i < st.voiceFns.length; i++) { st.voiceFns[i](st.voices); }
+    if (!notifying) {
+      notifying = true;
+      try {
+        for (var i = 0; i < st.voiceFns.length; i++) { st.voiceFns[i](st.voices); }
+      } finally {
+        notifying = false;
+      }
+    }
     return st.voices;
   }
   function onVoices(fn) {

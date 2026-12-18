@@ -19,7 +19,7 @@ scheduler_events = {
 
 before_uninstall = "ai_quantumberg.setup.remove_q_agent_sidebar"
 
-app_include_js = "/assets/ai_quantumberg/js/q_agent_launcher.js?v=20261211z8"
+app_include_js = "/assets/ai_quantumberg/js/q_agent_launcher.js?v=20261218a2"
 boot_session = "ai_quantumberg.permissions.boot_q_agent"
 
 permission_query_conditions = {

@@ -1,6 +1,6 @@
 (function() {
 var $ = window.jQuery;
-var QAGENT_BUILD = "20261216c1";
+var QAGENT_BUILD = "20261218a2";
 var BOT_SRC = "/assets/ai_quantumberg/images/q_agent_bot.svg?v=" + QAGENT_BUILD;
 var ICON_PAPERCLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.19 9.19a2 2 0 0 1-2.83-2.83l8.49-8.49"/></svg>';
 var ICON_ARROW = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -311,6 +311,7 @@ QAgentChatInstance.prototype.loadVoice = function() {
 	function attach() {
 		if (window.QAgentVoiceUI) {
 			window.QAgentVoiceUI.attach(self);
+			if (self.bootstrap && window.QAgentVoiceUI.setVoiceConfig) { window.QAgentVoiceUI.setVoiceConfig(self.bootstrap.voice || {}); }
 		}
 	}
 	function loadUi() {
@@ -574,6 +575,9 @@ QAgentChatInstance.prototype.filterChats = function(q) {
 QAgentChatInstance.prototype.loadBootstrap = function(cb) { var self = this; this.api("ai_quantumberg.api.get_bootstrap", {}, function(r) {
 		self.bootstrap = r.message || {};
 		self.renderModel();
+		if (window.QAgentVoiceUI && window.QAgentVoiceUI.setVoiceConfig) {
+			window.QAgentVoiceUI.setVoiceConfig(self.bootstrap.voice || {});
+		}
 		if (cb) { cb(); }
 	}, function() { self.bootstrap = {}; if (cb) { cb(); } }); };
 
