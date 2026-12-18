@@ -20,9 +20,6 @@
   "access_rules",
   "voice_section",
   "voice_enabled",
-  "voice_wake_enabled",
-  "voice_wake_phrase",
-  "voice_wake_greeting",
   "voice_default_language",
   "voice_gender",
   "voice_reply_enabled"
@@ -117,20 +114,6 @@
    "label": "Enable Voice"
   },
   {
-   "default": "0",
-   "fieldname": "voice_wake_enabled",
-   "fieldtype": "Check",
-   "label": "Enable Wake Word",
-   "description": "Listens for wake phrase and opens voice mode. Example: hi quantumberg"
-  },
-  {
-   "default": "hi",
-   "fieldname": "voice_wake_phrase",
-   "fieldtype": "Data",
-   "label": "Wake Phrase",
-   "description": "Example: hi. Editable wake phrase."
-  },
-  {
    "default": "en-IN",
    "fieldname": "voice_default_language",
    "fieldtype": "Select",
@@ -149,13 +132,6 @@
    "fieldtype": "Select",
    "label": "Default Voice Gender",
    "options": "Female\nMale"
-  },
-  {
-   "default": "Hi! How can I help you?",
-   "fieldname": "voice_wake_greeting",
-   "fieldtype": "Data",
-   "label": "Wake Greeting",
-   "description": "Spoken when the wake phrase opens voice mode."
   }
  ],
  "index_web_pages_for_search": 0,

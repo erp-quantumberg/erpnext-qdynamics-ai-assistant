@@ -1,6 +1,6 @@
 (function() {
 var $ = window.jQuery;
-var QAGENT_BUILD = "20261216b1";
+var QAGENT_BUILD = "20261216c1";
 var BOT_SRC = "/assets/ai_quantumberg/images/q_agent_bot.svg?v=" + QAGENT_BUILD;
 var ICON_PAPERCLIP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.19 9.19a2 2 0 0 1-2.83-2.83l8.49-8.49"/></svg>';
 var ICON_ARROW = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
@@ -311,7 +311,6 @@ QAgentChatInstance.prototype.loadVoice = function() {
 	function attach() {
 		if (window.QAgentVoiceUI) {
 			window.QAgentVoiceUI.attach(self);
-			if (self.bootstrap) { window.QAgentVoiceUI.setWakeConfig(self.bootstrap.voice || {}); }
 		}
 	}
 	function loadUi() {
@@ -373,10 +372,9 @@ QAgentChatInstance.prototype.render = function() {
 		this.botImg("qagent-head-avatar", 40) +
 		'<div class="qagent-head-text"><strong>Q agent</strong><span class="qagent-status">Online &middot; uses your permissions</span></div>' +
 		'<button type="button" class="qagent-iconbtn qagent-voice-hbtn qagent-voice-mode" aria-label="Voice mode" title="Voice mode">' + ICON_WAVE + '</button>' +
-		'<button type="button" class="qagent-iconbtn qagent-voice-hbtn qagent-wake-btn" aria-label="Wake word" title="Wake phrase" aria-pressed="false">' + ICON_WAVE + '</button>' +
 		'<button type="button" class="qagent-iconbtn qagent-voice-hbtn qagent-autoread" aria-label="Read replies aloud" title="Read replies aloud" aria-pressed="false">' + ICON_SPEAKER + '</button>' +
 		'<button type="button" class="qagent-iconbtn qagent-more-btn" aria-label="More voice options" title="More" aria-expanded="false">' + ICON_DOTS + '</button>' +
-		'<div class="qagent-more-menu" hidden><button type="button" class="qagent-more-item" data-more="voice">' + ICON_WAVE + '<span>Voice mode</span></button><button type="button" class="qagent-more-item" data-more="wake">' + ICON_WAVE + '<span>Wake: Off</span></button><button type="button" class="qagent-more-item" data-more="read">' + ICON_SPEAKER + '<span>Read replies aloud</span></button></div>' +
+		'<div class="qagent-more-menu" hidden><button type="button" class="qagent-more-item" data-more="voice">' + ICON_WAVE + '<span>Voice mode</span></button><button type="button" class="qagent-more-item" data-more="read">' + ICON_SPEAKER + '<span>Read replies aloud</span></button></div>' +
 		'<span class="qagent-model" style="display:none"></span>' +
 		'<button type="button" class="qagent-iconbtn qagent-copy-last" aria-label="Copy last answer" title="Copy last answer">' + ICON_COPY + '</button>' +
 		panelBtns +
@@ -576,9 +574,6 @@ QAgentChatInstance.prototype.filterChats = function(q) {
 QAgentChatInstance.prototype.loadBootstrap = function(cb) { var self = this; this.api("ai_quantumberg.api.get_bootstrap", {}, function(r) {
 		self.bootstrap = r.message || {};
 		self.renderModel();
-		if (window.QAgentVoiceUI && window.QAgentVoiceUI.setWakeConfig) {
-			window.QAgentVoiceUI.setWakeConfig(self.bootstrap.voice || {});
-		}
 		if (cb) { cb(); }
 	}, function() { self.bootstrap = {}; if (cb) { cb(); } }); };
 
