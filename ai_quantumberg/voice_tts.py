@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import re
 import time
 
 import frappe
@@ -17,6 +18,12 @@ VOICES = {
     "ta-IN": {"female": "ta-IN-PallaviNeural", "male": "ta-IN-ValluvarNeural"},
     "te-IN": {"female": "te-IN-ShrutiNeural", "male": "te-IN-MohanNeural"},
 }
+# Friendly neural voices sound more natural when they are not rushed.
+# Slightly slower + warmer pitch feels more human/expressive.
+PROSODY = {
+    "female": ("-8%", "+2Hz"),
+    "male": ("-6%", "-1Hz"),
+}
 MAX_TEXT = 700
 CACHE_TTL = 1800
 RATE_LIMIT = 60
@@ -26,11 +33,32 @@ def _s(value, default=""):
     return cstr(value or default).strip()
 
 
+def _gender(value):
+    return "male" if _s(value).lower() == "male" else "female"
+
+
 def _pick_voice(lang, gender):
     voices = VOICES.get(lang) or VOICES["en-IN"]
-    if _s(gender).lower() == "male":
-        return voices["male"]
-    return voices["female"]
+    return voices[gender]
+
+
+def _natural_text(text):
+    """Make short, well-punctuated speech so TTS sounds less robotic."""
+    text = re.sub(r"\s+", " ", _s(text)).strip()
+    if not text:
+        return ""
+    text = re.sub(r"([!?\u0964])\1+", r"\1", text)
+    text = re.sub(r"\s+([,.!?\u0964])", r"\1", text)
+    text = re.sub(r"([,.!?\u0964])(?=[^\s])", r"\1 ", text)
+    if text[-1] not in ".!?\u0964":
+        text += "."
+    if len(text) > MAX_TEXT:
+        cut = text[:MAX_TEXT]
+        ends = list(re.finditer(r"[.!?\u0964]\s+", cut))
+        if ends and ends[-1].end() > 200:
+            cut = cut[: ends[-1].end()]
+        text = cut.strip()
+    return text
 
 
 def _rate_limit():
@@ -42,39 +70,74 @@ def _rate_limit():
     frappe.cache.set_value(bucket, count + 1, expires_in_sec=120)
 
 
-def _speak(text, voice):
+def _speak(text, voice, gender):
     import edge_tts
 
-    chunks = []
-    for item in edge_tts.Communicate(
-        text, voice, connect_timeout=10, receive_timeout=30
-    ).stream_sync():
-        if item.get("type") == "audio":
-            chunks.append(item.get("data") or b"")
-    data = b"".join(chunks)
-    if not data:
-        frappe.throw("Voice could not be generated. Please try again.")
-    return data
+    rate, pitch = PROSODY[gender]
+    # Edge occasionally closes a websocket before audio; retry once for stability.
+    for attempt in range(2):
+        try:
+            communicate = edge_tts.Communicate(
+                text,
+                voice,
+                rate=rate,
+                pitch=pitch,
+                volume="+0%",
+                boundary="SentenceBoundary",
+                connect_timeout=10,
+                receive_timeout=30,
+            )
+            chunks = []
+            for item in communicate.stream_sync():
+                if item.get("type") == "audio":
+                    chunks.append(item.get("data") or b"")
+            data = b"".join(chunks)
+            if data:
+                return data
+        except Exception:
+            if attempt == 0:
+                time.sleep(0.4)
+                continue
+            raise
+    frappe.throw("Voice could not be generated. Please try again.")
 
 
-@frappe.whitelist(methods=['POST'])
+@frappe.whitelist(methods=["POST"])
 @safe_boundary
 def synthesize(text=None, lang=None, gender=None, **kwargs):
-    require_allowed()
-    payload = _s(text)
+    settings = None
+    try:
+        settings = frappe.get_single("Q Agent Settings")
+    except Exception:
+        settings = None
+    if settings and not int(settings.get("voice_enabled") or 0):
+        return {"ok": False, "error": "Voice is disabled."}
+    payload = _natural_text(text)
     if not payload:
         return {"ok": False, "error": "There is nothing to speak."}
     code = _s(lang)
     if code not in LANGS:
+        code = _s(settings.get("voice_default_language") if settings else "") or "en-IN"
+    if code not in LANGS:
         code = "en-IN"
-    payload = payload[:MAX_TEXT]
+    gender = _gender(gender or (settings.get("voice_gender") if settings else ""))
     voice = _pick_voice(code, gender)
-    digest = hashlib.sha256((voice + "|" + payload).encode("utf-8")).hexdigest()
+    rate, pitch = PROSODY[gender]
+    digest = hashlib.sha256(
+        ("|".join((voice, rate, pitch, payload))).encode("utf-8")
+    ).hexdigest()
     cache_key = "qagent_tts:" + digest
     cached = frappe.cache.get_value(cache_key)
     if cached:
-        return {"ok": True, "audio": cached, "mime": "audio/mpeg", "voice": voice, "cached": 1}
+        return {
+            "ok": True,
+            "audio": cached,
+            "mime": "audio/mpeg",
+            "voice": voice,
+            "cached": 1,
+        }
+    require_allowed()
     _rate_limit()
-    encoded = base64.b64encode(_speak(payload, voice)).decode("ascii")
+    encoded = base64.b64encode(_speak(payload, voice, gender)).decode("ascii")
     frappe.cache.set_value(cache_key, encoded, expires_in_sec=CACHE_TTL)
     return {"ok": True, "audio": encoded, "mime": "audio/mpeg", "voice": voice}

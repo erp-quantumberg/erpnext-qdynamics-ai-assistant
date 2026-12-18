@@ -1,12 +1,14 @@
 var QAgentVoiceUI = (function () {
-  var QAGENT_BUILD = "20261211z8";
+  var QAGENT_BUILD = "20261216b1";
   var inst = null;
-  var st = { on: false, phase: "idle", silent: 0, readIndex: -1, roundLang: "", nextLang: "", lastSpeakText: "", lastSpeakOpts: null, noVoice: {}, voiceWatch: false };
+  var st = { on: false, phase: "idle", silent: 0, readIndex: -1, roundLang: "", nextLang: "", lastSpeakText: "", lastSpeakOpts: null, noVoice: {}, voiceWatch: false, enabled: true, wakeEnabled: false, wakePhrase: "hi", wakeGreeting: "Hi! How can I help you?" };
   var STOP_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>';
   function q(sel) { return $(inst.root).find(sel); }
   function one(sel) { return q(sel)[0] || null; }
   function canListen() { return !!(window.QAgentVoice && window.QAgentVoice.canListen()); }
   function canSpeak() { return !!(window.QAgentVoice && (window.QAgentVoice.canSpeak() || (window.QAgentVoice.serverReady && window.QAgentVoice.serverReady()))); }
+  function voiceUsable() { return !!(st.enabled && canListen()); }
+  function speakUsable() { return !!(st.enabled && canSpeak()); }
   function notice(msg, isError) { if (inst && inst.showNotice) { inst.showNotice(msg, !!isError); } }
   function setStatus(text) { var n = one(".qagent-voice-status"); if (n) { n.textContent = text; } }
   function setText(text) { var n = one(".qagent-voice-text"); if (n) { n.textContent = text || ""; } }
@@ -158,9 +160,12 @@ var QAgentVoiceUI = (function () {
     setOverlay(false);
     q(".qagent-act").removeClass("qagent-mic-on");
     if (message) { notice(message, true); }
+    /* wake word disabled */
   }
-  function start() {
+  function begin(greeting) {
+    if (!st.enabled) { notice("Voice is disabled in Q Agent Settings.", true); return; }
     if (!canListen()) { notice("Voice needs Chrome or Edge on localhost or HTTPS.", true); return; }
+    stopWake();
     toggleMore(false);
     st.on = true;
     st.silent = 0;
@@ -175,8 +180,18 @@ var QAgentVoiceUI = (function () {
     applyGender();
     buildVoices();
     if (window.QAgentVoice.prime) { window.QAgentVoice.prime(); }
-    listenRound();
+    if (greeting) {
+      var lang = window.QAgentVoice.getLang();
+      setPhase("speaking");
+      speakNow(greeting, { lang: lang, onEnd: function () {
+        if (st.on && st.phase === "speaking") { listenRound(lang); }
+      } });
+    } else {
+      listenRound();
+    }
   }
+  function start() { begin(""); }
+  function startFromWake() { begin(st.wakeGreeting || "Hi! How can I help you?"); }
   function orbTap() {
     if (!st.on) { return; }
     if (st.phase === "speaking") {
@@ -217,8 +232,8 @@ var QAgentVoiceUI = (function () {
     } });
   }
   function reply(target, text) {
-    if (!target || !canSpeak() || !autoReadOn() || st.on) { return; }
-    if (text) { speakNow(text, { lang: window.QAgentVoice.getLang() }); }
+    // Speak only during active voice mode (handled by the voice flow), not for typed chat.
+    return;
   }
   function esc() {
     if (!st.on) { return false; }
@@ -341,21 +356,77 @@ var QAgentVoiceUI = (function () {
       }
     }
   }
+  function applyWakeUi() {
+    if (!inst) { return; }
+    var label = st.wakeEnabled ? "Wake: On" : "Wake: Off";
+    var tip = "Wake phrase: " + (st.wakePhrase || "hi") + " (editable in Q Agent Settings)";
+    q(".qagent-wake-btn").toggleClass("qagent-on", !!st.wakeEnabled).attr("title", tip).attr("aria-label", label).attr("aria-pressed", st.wakeEnabled ? "true" : "false");
+    q(".qagent-more-item[data-more='wake']").toggleClass("qagent-on", !!st.wakeEnabled).attr("title", tip).find("span").text(label);
+  }
+  function applyVoiceButtons() {
+    if (!inst) { return; }
+    var listenOk = voiceUsable();
+    q(".qagent-voice-mode, .qagent-more-item[data-more='voice'], .qagent-wake-btn, .qagent-more-item[data-more='wake']")
+      .prop("disabled", !listenOk);
+    q(".qagent-autoread, .qagent-more-item[data-more='read']").toggle(speakUsable());
+    applyWakeUi();
+  }
+  function stopWake() {
+    if (window.QAgentVoice && window.QAgentVoice.stopWake) { window.QAgentVoice.stopWake(); }
+    applyWakeUi();
+  }
+  function startWake() {
+    if (!st.enabled || !st.wakeEnabled || !voiceUsable() || st.on) { return; }
+    if (window.QAgentVoice.isWakeOn && window.QAgentVoice.isWakeOn()) { return; }
+    window.QAgentVoice.startWake({
+      phrase: st.wakePhrase,
+      lang: window.QAgentVoice.getLang(),
+      onStatus: function (state) {
+        if (state === "listening") { setStatus("Wake word listening..."); }
+        else if (state === "woken") { setStatus("Wake word heard. Starting voice mode..."); }
+      },
+      onWake: function () {
+        if (st.on) { return; }
+        notice("Wake word heard. Starting voice mode...", false);
+        startFromWake();
+      }
+    });
+    applyWakeUi();
+  }
+  function toggleWake() {
+    st.wakeEnabled = st.wakeEnabled ? false : true;
+    if (st.wakeEnabled) { startWake(); } else { stopWake(); }
+    applyWakeUi();
+  }
+  function setWakeConfig(cfg) {
+    if (!inst) { return; }
+    var data = cfg || {};
+    st.enabled = data.enabled === 0 || data.enabled === false ? false : true;
+    st.wakeEnabled = st.enabled && (data.wake_enabled === 1 || data.wake_enabled === true);
+    st.wakePhrase = String(data.wake_phrase || "hi").trim() || "hi";
+    st.wakeGreeting = String(data.wake_greeting || "Hi! How can I help you?").trim() || "Hi! How can I help you?";
+    if (data.default_language && window.QAgentVoice.setDefaultLang && !window.QAgentVoice.store("qagent_voice_lang")) {
+      window.QAgentVoice.setDefaultLang(data.default_language);
+    }
+    if (data.gender && !window.QAgentVoice.store("qagent_voice_gender")) {
+      window.QAgentVoice.store("qagent_voice_gender", data.gender);
+    }
+    if (data.reply_enabled !== undefined && !window.QAgentVoice.store("qagent_autoread")) {
+      window.QAgentVoice.store("qagent_autoread", data.reply_enabled ? "1" : "0");
+    }
+    applyVoiceButtons();
+    applyAutoRead();
+    buildLang();
+    applyGender();
+    buildVoices();
+    stopWake(); /* wake word disabled by request */
+  }
+
   function attach(target) {
     inst = target;
     var r = $(inst.root);
     r.off(".qavoice");
-    if (canListen()) {
-      q(".qagent-voice-mode").prop("disabled", false).attr("title", "Voice mode").attr("aria-label", "Voice mode");
-      q(".qagent-more-item[data-more='voice']").prop("disabled", false);
-    } else {
-      q(".qagent-voice-mode").prop("disabled", true).attr("title", "Voice needs Chrome or Edge on localhost or HTTPS").attr("aria-label", "Voice mode unavailable");
-      q(".qagent-more-item[data-more='voice']").prop("disabled", true);
-    }
-    if (!canSpeak()) {
-      q(".qagent-autoread").hide();
-      q(".qagent-more-item[data-more='read']").hide();
-    }
+    applyVoiceButtons();
     ensureControls();
     ensureVoiceWatch();
     applyAutoRead();
@@ -368,6 +439,7 @@ var QAgentVoiceUI = (function () {
     window.setTimeout(function () { window.QAgentVoice.refreshVoices(); }, 4000);
     r.on("pointerdown.qavoice", function () { if (window.QAgentVoice.unlockAudio) { window.QAgentVoice.unlockAudio(); } });
     r.on("click.qavoice", ".qagent-voice-mode, .qagent-more-item[data-more='voice']", function () { start(); });
+    r.on("click.qavoice", ".qagent-wake-btn, .qagent-more-item[data-more='wake']", function () { toggleMore(false); toggleWake(); });
     r.on("click.qavoice", ".qagent-autoread, .qagent-more-item[data-more='read']", function () { toggleMore(false); toggleAutoRead(); });
     r.on("click.qavoice", ".qagent-more-btn", function (ev) { ev.stopPropagation(); var m = one(".qagent-more-menu"); toggleMore(!(m && !m.hidden)); });
     r.on("click.qavoice", ".qagent-voice-end", function () { end(""); });
@@ -384,6 +456,7 @@ var QAgentVoiceUI = (function () {
   }
   return {
     attach: attach, dictate: dictate, esc: esc, reply: reply, canListen: canListen, canSpeak: canSpeak,
+    setWakeConfig: setWakeConfig, startWake: startWake, stopWake: stopWake,
     readMessage: readMessage, end: end, ready: function () { return !!inst; }
   };
 })();

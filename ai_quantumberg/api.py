@@ -73,6 +73,13 @@ def _get_settings():
         'max_tokens': int(doc.max_tokens or 2000),
         'requests_per_hour_per_user': int(doc.requests_per_hour_per_user or 30),
         'allow_web_links': _allow_web_links(doc),
+        'voice_enabled': int(doc.get('voice_enabled') or 0),
+        'voice_wake_enabled': int(doc.get('voice_wake_enabled') or 0),
+        'voice_wake_phrase': cstr(doc.get('voice_wake_phrase') or 'hi').strip() or 'hi',
+        'voice_wake_greeting': cstr(doc.get('voice_wake_greeting') or 'Hi! How can I help you?').strip() or 'Hi! How can I help you?',
+        'voice_default_language': cstr(doc.get('voice_default_language') or 'en-IN').strip() or 'en-IN',
+        'voice_gender': cstr(doc.get('voice_gender') or 'Female').strip() or 'Female',
+        'voice_reply_enabled': int(doc.get('voice_reply_enabled') or 0),
     }
 
 
@@ -1607,8 +1614,18 @@ def _build_system_prompt(settings=None, voice=0, lang=''):
 def get_bootstrap(**kwargs):
     require_allowed()
     settings = _get_settings()
+    voice = {
+        'enabled': int(settings.get('voice_enabled') or 0),
+        'wake_enabled': int(settings.get('voice_wake_enabled') or 0),
+        'wake_phrase': cstr(settings.get('voice_wake_phrase') or 'hi').strip() or 'hi',
+        'wake_greeting': cstr(settings.get('voice_wake_greeting') or 'Hi! How can I help you?').strip() or 'Hi! How can I help you?',
+        'default_language': cstr(settings.get('voice_default_language') or 'en-IN').strip() or 'en-IN',
+        'gender': 'male' if cstr(settings.get('voice_gender') or 'Female').strip().lower() == 'male' else 'female',
+        'reply_enabled': int(settings.get('voice_reply_enabled') or 0),
+    }
     return _ok({
         'configured': _is_configured(settings),
+        'voice': voice,
         'is_manager': is_manager(),
         'user': frappe.session.user,
         'full_name': get_fullname(frappe.session.user),
